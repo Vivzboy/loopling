@@ -10,6 +10,7 @@ The soul tells the bot how + when to use each.
 |-------|-----------------------|
 | `agent-browser/` | Fast headless web (~0.2s/cmd) for research / reading / scraping (logged-out). |
 | `browse/` | **Preferred for logged-in Chrome work.** The OpenCode Browse extension plus a command line tool: agent tabs open in the background in the owner's real Chrome, with no remote debugging, no Allow popup and no focus theft. Includes set up, security notes and the macOS gotchas. |
+| `cua-driver/` | Background control of native Mac apps (Xcode, Messages, Notes, System Settings) without moving the cursor or stealing focus. Set up with the owner's permissions, then `run_script` flows. Not for websites (use `browse/`). |
 | `browser-use/` | Drives your **real Chrome profile** for **authenticated** actions (act on dashboards / portals / web apps you're signed into) + bot-detection hygiene rules. |
 | `web-search/` | The generic research/search layer — web + **image search**: WebSearch/WebFetch, httpx→DuckDuckGo (free, local), agent-browser scraping, and the search APIs (Serper/Tavily/Brave/Exa) for clean/programmatic/server use. |
 | `boil-the-lake/` | Engineering decision principle (Garry Tan): completeness is cheap, **search before building**, don't hand-roll what a library does. |
