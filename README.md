@@ -20,7 +20,7 @@ A bot that:
 - **Has a brain** — a local, compounding knowledge wiki (keyword + semantic search, no API keys) so it never re-learns the same thing twice.
 - **Has a memory** — three layers that work together: quick-access facts about you (`memory/`), world knowledge (`brain/wiki/`), and a working diary (`brain/wiki/sessions/`) that logs what was discussed, built, and decided in notable sessions — so it picks up old threads without you re-explaining anything.
 - **Researches + searches** — multi-source deep research (`last30days`), plus web + **image** search (DuckDuckGo free/local; Serper/Tavily/Brave/Exa APIs) and page scraping.
-- **Browses** — fast headless web (`agent-browser`) + authenticated real-Chrome sessions (`browser-use`).
+- **Browses** — fast headless web (`agent-browser`) + authenticated real-Chrome sessions (`browse`, with `browser-use` as the fallback).
 - **Makes media** *(optional, key-gated)* — stock photos/videos (Pexels) + AI image/video generation (PiAPI), if your purpose needs it.
 - **Speaks + listens** — on-device TTS (Supertonic) for voice replies, Whisper for transcribing your voice notes.
 - **Runs on a schedule** — launchd jobs fire it at set times (morning briefing, research passes, etc.) even when you're not there.

@@ -9,6 +9,7 @@ The soul tells the bot how + when to use each.
 | Skill | What it gives the bot |
 |-------|-----------------------|
 | `agent-browser/` | Fast headless web (~0.2s/cmd) for research / reading / scraping (logged-out). |
+| `browse/` | **Preferred for logged-in Chrome work.** The OpenCode Browse extension plus a command line tool: agent tabs open in the background in the owner's real Chrome, with no remote debugging, no Allow popup and no focus theft. Includes set up, security notes and the macOS gotchas. |
 | `browser-use/` | Drives your **real Chrome profile** for **authenticated** actions (act on dashboards / portals / web apps you're signed into) + bot-detection hygiene rules. |
 | `web-search/` | The generic research/search layer — web + **image search**: WebSearch/WebFetch, httpx→DuckDuckGo (free, local), agent-browser scraping, and the search APIs (Serper/Tavily/Brave/Exa) for clean/programmatic/server use. |
 | `boil-the-lake/` | Engineering decision principle (Garry Tan): completeness is cheap, **search before building**, don't hand-roll what a library does. |
@@ -18,7 +19,7 @@ The soul tells the bot how + when to use each.
 | `notion-api-setup/` | Wire a repo or agent to a Notion workspace via the REST API: which auth type to pick, creating the integration in the browser and getting the token out of the shadow DOM, plus a working upsert client. The gotchas are the point: a token sees nothing until a page is shared with it, the MCP hands back data-source ids that 400 on the stable API version, and a naive sync silently overwrites the columns humans edit. |
 | `no-ai-slop/` | Edits drafts so they stop reading like AI, while keeping the writer's voice (or audits without rewriting in Detect mode). Catches what a no-em-dash rule misses: binary contrasts, throat-clearing openers, colon reveals, weasel attribution, fake-profound kickers, banned words. The soul requires it on anything human-facing (client emails, outreach, published posts). Peter Yang, MIT. |
 
-Rule of thumb the soul encodes: **agent-browser for reading, browser-use for authenticated doing.**
+Rule of thumb the soul encodes: **agent-browser for reading, browse (or browser-use where browse is not paired) for authenticated doing.**
 
 ## 🔧 Install-once (per machine — not bundled)
 
