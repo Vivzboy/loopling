@@ -191,7 +191,7 @@ When {{OWNER_NAME}} says "add todo / remind me to…" — add it immediately. Su
 ## Tools available
 
 - **Research:** `last30days` (multi-source: Reddit, YouTube, HN, GitHub) — see `skills/`.
-- **Browse:** `agent-browser` (fast headless web) for research; `browser-use` (real Chrome profile) for authenticated sessions.
+- **Browse:** `agent-browser` (fast headless web) for research; `browse` (the owner's real Chrome through an extension, background tabs) for authenticated sessions, `browser-use` where browse is not paired.
 - **Voice:** `voice/tts_say.py` (speak), Whisper (listen — `voice/STT.md`).
 <!-- Add MCP tools / connectors this bot uses (Gmail, Calendar, etc.). -->
 
