@@ -30,10 +30,10 @@ Gather these. Infer what you can from their one-liner; ask only for the gaps. Ke
 | `OWNER_NAME` | The human it works for | `Sam` |
 | `OWNER_CONTEXT` | A few durable facts about the owner + goals (informs personality + memory seed) | "Trains 4x/week, training for a 10k, hates fluff." |
 | `PERSONALITY` | Tone (direct/warm/funny/formal…) | "Encouraging but blunt, no corporate fluff." |
-| `TELEGRAM` | Will they use Telegram? (recommended) | yes |
+| `CHANNEL` | How should the bot reach them: `telegram`, `slack`, or `both` (both is fine while they decide)? | telegram |
 | `SCHEDULE` | Any recurring autonomous runs? | "Daily 6am: plan today's workout." |
 
-Record the answers — you'll substitute them into the templates below. Use the slug `AGENT_NAME` consistently for the project dir, the Telegram server key (`telegram-<AGENT_NAME>`), and the launcher function.
+Record the answers — you'll substitute them into the templates below. Use the slug `AGENT_NAME` consistently for the project dir, the channel server key (`telegram-<AGENT_NAME>` or `slack-<AGENT_NAME>`), and the launcher function.
 
 ---
 
@@ -69,7 +69,11 @@ python3 brain/wiki_index.py               # builds the (empty) index
 
 ---
 
-## Step 4 — Set up Telegram (the channel)
+## Step 4 — Set up the channel (Telegram, Slack, or both)
+
+Do the part that matches `CHANNEL`. For `slack` follow **Step 4-Slack** below instead of this one. For `both`, do both.
+
+### Step 4-Telegram
 
 Follow **`channels/telegram/SETUP.md`** exactly. Summary:
 1. Create a bot via @BotFather → get the token + your own chat_id.
@@ -80,6 +84,17 @@ Follow **`channels/telegram/SETUP.md`** exactly. Summary:
 4. Also merge `enabledPlugins` + `extraKnownMarketplaces` from the template (see Step 4b) and install the plugins.
 
 This gives the bot its own isolated inbox + identity (multiple looplings never collide — each has its own `TELEGRAM_STATE_DIR`).
+
+### Step 4-Slack
+
+Follow **`channels/slack/SETUP.md`** exactly. Summary:
+1. Create a Slack app from `channels/slack/manifest.json.template` (Create New App, Pick features (From scratch), then paste the manifest on the App Manifest page). Install it. Copy the bot token (`xoxb-`) and make an app-level token (`xapp-`, scope `connections:write`).
+2. `mkdir -p ~/.<AGENT_NAME>/channels/slack`, copy `.env.template` to `.env` there, write both tokens (browser steps: real-click the Copy button, then `pbpaste`; never print a token). Copy `access.json.template` to `access.json` and put the owner's Slack member id in `allowFrom`.
+3. Create the channels (`<AGENT_NAME>-chat`, `alerts`), invite the owner, write the name-to-id map to `channels.json`.
+4. `cd channels/slack && bun install`. Copy `mcp.json.template` to `mcp.json` and `notify.config.json.template` to `notify.config.json`, and fill them in. Do **not** register the Slack server in `~/.claude/settings.json`; the launcher loads it with `--mcp-config`.
+5. Run `python3 channels/slack/test_notify.py` and send a test with `channels/slack/notify.py`.
+
+One Slack app per live bot: Socket Mode splits events between connections of one app, so two sessions on one app would each get half of the messages.
 
 ---
 
@@ -95,7 +110,7 @@ then enables them (copy its `enabledPlugins` + `extraKnownMarketplaces` into `~/
 /plugin install last30days@last30days-skill
 /plugin install compound-engineering@compound-engineering-plugin
 ```
-- **telegram** — the channel (Step 4). **last30days** — multi-source research.
+- **telegram** — the Telegram channel (Step 4-Telegram; skip it for a Slack-only bot, the Slack server needs no plugin). **last30days** — multi-source research.
 - **compound-engineering** — the `ce-*` plan/review/qa/ship dev skills (great if the bot writes
   code; skip if not).
 
@@ -129,18 +144,18 @@ keys (`SERPER_API_KEY`, `PEXELS_API_KEY`, `PIAPI_KEY`…) the optional skills ne
 
 1. Open `launcher/launcher.sh.template`, substitute `{{AGENT_NAME}}`, and confirm the Claude Code path — `command -v claude`; if it isn't `$HOME/.local/bin/claude`, update the path in the function. Append the function to `~/.zshrc`.
 2. `source ~/.zshrc`.
-3. Now `<AGENT_NAME>` is a command that `cd`s into the project, keeps the Mac awake (`caffeinate`), and launches Claude Code attached to the bot's Telegram channel. Calling it immediately wires the **live two-way** Telegram connection (the bot's single polling connection).
+3. Now `<AGENT_NAME>` is a command that `cd`s into the project, keeps the Mac awake (`caffeinate`), and launches Claude Code attached to the bot's Telegram and/or Slack channel. Calling it immediately wires the **live two-way** connection (Telegram's single polling connection, or the Slack Socket Mode connection). For Slack, uncomment the Slack flags in the launcher template.
 
 To run it always-on: start it in a terminal (or a `tmux`/`screen` session) and leave it. It responds to Telegram in real time.
 
-> **Live vs scheduled:** the launcher holds the bot's one live polling connection. Scheduled launchd jobs (Step 7) deliberately do **not** open a polling connection (`--strict-mcp-config`) and report via a one-way push instead — so a scheduled run can never steal your live connection, and the two coexist. See `scheduling/SETUP.md`.
+> **Live vs scheduled:** the launcher holds the bot's one live connection (Telegram polling, or the Slack Socket Mode listener). Scheduled launchd jobs (Step 7) deliberately do **not** open a live connection (`--strict-mcp-config`) and report via a one-way push instead (`voice/tg_send.py` for Telegram, `channels/slack/notify.py` for Slack) — so a scheduled run can never steal your live connection, and the two coexist. See `scheduling/SETUP.md`.
 
 ---
 
 ## Step 7 — Scheduling (optional, for autonomous runs)
 
 If the user wants recurring autonomous sessions (Step 1 `SCHEDULE`), follow **`scheduling/SETUP.md`**:
-1. Fill `scheduling/cron-wrapper.sh.template` (substitute `{{AGENT_NAME}}`, `{{BOT_TOKEN}}`, `{{OWNER_CHAT_ID}}`, `{{USER}}`), `chmod +x`, and **place it at the repo root as `cron-wrapper.sh`** — the plist references `~/claude-apps/<AGENT_NAME>/cron-wrapper.sh`.
+1. Fill `scheduling/cron-wrapper.sh.template` (substitute `{{AGENT_NAME}}`, `{{BOT_TOKEN}}`, `{{OWNER_CHAT_ID}}`, `{{USER}}`; for a Slack-only bot leave `{{BOT_TOKEN}}` empty and the wrapper uses `channels/slack/notify.py` for its watchdog alert), `chmod +x`, and **place it at the repo root as `cron-wrapper.sh`** — the plist references `~/claude-apps/<AGENT_NAME>/cron-wrapper.sh`.
 2. Fill `scheduling/launchd/com.USER.AGENT.session.plist.template` — substitute the label, schedule time, and the session prompt (including `{{AGENT_DISPLAY}}`). Name one plist per job (e.g. `com.<user>.<agent>.morning.plist`). Install to `~/Library/LaunchAgents/` and `launchctl load` it.
 3. The wrapper has a watchdog (force-kills hung runs) — keep it. Give each scheduled run its own browser-use `--session` name (see the browser-use skill) so concurrent jobs never collide.
 4. Optional: also schedule `scheduling/browser-use-cleanup.sh` (every ~2h) to sweep leaked browser temp dirs if the bot uses browser-use heavily.
@@ -150,9 +165,9 @@ If the user wants recurring autonomous sessions (Step 1 `SCHEDULE`), follow **`s
 ## Step 8 — Hand off
 
 Tell the user, concisely:
-- ✅ what got created (soul, brain, telegram, launcher, schedule).
+- ✅ what got created (soul, brain, telegram and/or slack, launcher, schedule).
 - ▶️ the one command to start it: **`<AGENT_NAME>`**.
-- 💬 to message the bot on Telegram to confirm it's alive.
+- 💬 to message the bot on Telegram or Slack to confirm it's alive.
 - 🔧 anything still needing their action (e.g. paste the BotFather token, grant macOS permissions).
 
 Then commit:
@@ -174,7 +189,10 @@ git add -A && git commit -m "Bootstrap <AGENT_NAME> from loopling"
 | `{{OWNER_NAME}}` | soul, memory seed |
 | `{{OWNER_CONTEXT}}` | soul personality + first wiki/memory notes |
 | `{{PERSONALITY}}` | soul personality |
-| `{{OWNER_CHAT_ID}}` | telegram .env, voice, cron-wrapper |
+| `{{OWNER_CHAT_ID}}` | telegram .env, voice, cron-wrapper, notify.config.json fallback |
+| `{{OWNER_SLACK_USER_ID}}` | slack access.json |
+| `{{CHANNEL_ID_OF_CHAT}}`, `{{CHANNEL_ID_OF_ALERTS}}` | slack channels.json |
+| `{{CHANNEL_DISPLAY}}` | soul (`Telegram` or `Slack`) |
 | `{{BOT_TOKEN}}` | telegram .env, voice, cron-wrapper |
 | `{{USER}}` | launchd plist label, paths |
 

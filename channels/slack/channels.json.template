@@ -1,0 +1,4 @@
+{
+  "{{AGENT_NAME}}-chat": "{{CHANNEL_ID_OF_CHAT}}",
+  "alerts": "{{CHANNEL_ID_OF_ALERTS}}"
+}

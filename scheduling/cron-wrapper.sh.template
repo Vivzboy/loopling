@@ -12,6 +12,11 @@
 #   1. `--strict-mcp-config` → the scheduled claude loads NO MCP servers (no telegram polling).
 #   2. It reports to you via a one-way HTTP push (`curl …/sendMessage`), not the MCP server.
 # Result: scheduled jobs talk TO you without ever touching the live two-way connection.
+#
+# SLACK: same rule. The Slack channel server (channels/slack/server.ts) is only loaded by the live
+# launcher through --mcp-config. This wrapper never sets SLACK_STATE_DIR (it unsets it below), and
+# --strict-mcp-config loads no MCP servers, so a scheduled run cannot take Slack events. It reports
+# through channels/slack/notify.py (one-way HTTPS) when channels/slack/notify.config.json exists.
 
 SESSION_LABEL="$1"
 PROMPT="$2"
@@ -26,9 +31,18 @@ CLAUDE="/Users/{{USER}}/.local/bin/claude"
 mkdir -p "$PROJECT_DIR/data"
 cd "$PROJECT_DIR" || exit 1
 
-notify() {  # one-way push — does NOT open the polling connection
-  [ -n "{{BOT_TOKEN}}" ] && curl -s -X POST "$BOT" -d chat_id="$CHAT" -d "text=$1" >/dev/null 2>&1
+notify() {  # one-way push — does NOT open any live connection
+  if [ -f "$PROJECT_DIR/channels/slack/notify.config.json" ]; then
+    python3 "$PROJECT_DIR/channels/slack/notify.py" --session "watchdog $SESSION_LABEL" "$1" >/dev/null 2>&1
+  elif [ -n "{{BOT_TOKEN}}" ]; then
+    curl -s -X POST "$BOT" -d chat_id="$CHAT" -d "text=$1" >/dev/null 2>&1
+  fi
 }
+
+# Never let a scheduled run start the Slack channel server (it would compete with the live session).
+unset SLACK_STATE_DIR
+# Lets the scheduled agent call notify.py without --session and still be routed by its label.
+export LOOPLING_SESSION="$SESSION_LABEL"
 
 # Unique browser-use session id per run, so a scheduled run never collides with your live
 # session (or another job) sharing a Chrome profile. The plist prompt contains the literal

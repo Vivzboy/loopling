@@ -1,6 +1,6 @@
 # STT — transcribing inbound Telegram voice notes (Whisper)
 
-Your loopling can *listen*: when the owner sends a Telegram voice note, transcribe it with [Whisper](https://github.com/openai/whisper) (on-device, free) and respond to the text normally.
+Your loopling can *listen*: when the owner sends a Telegram voice note (or a Slack audio clip, see below), transcribe it with [Whisper](https://github.com/openai/whisper) (on-device, free) and respond to the text normally.
 
 ## Install
 
@@ -20,6 +20,10 @@ A Telegram voice note arrives as a `<channel ... attachment_file_id="...">` mess
    cat /tmp/voice.txt
    ```
 3. **Respond** to the transcribed text like any other message.
+
+### Slack
+
+A Slack audio or voice clip arrives as `<channel source="slack" ... attachment_file_id="F..." attachment_kind="audio">`. Call the Slack server's `download_attachment` tool with that id. It returns a local path in the state dir `inbox/`. Then run Whisper on it as in step 2 and answer in the same channel (and thread) with the `reply` tool. Spoken replies: make the file with `voice/tts_say.py` (no `--send`, it writes `/tmp/loopling_vn.ogg`) and attach it with `python3 channels/slack/notify.py --file /tmp/loopling_vn.ogg "voice note"`.
 
 ## Notes
 
