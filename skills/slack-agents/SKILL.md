@@ -135,3 +135,10 @@ Telegram keeps working in the same launcher while you test Slack. Add the Slack 
 ## Shared channels
 
 Two bots in one channel both receive every message. Set `mentionOnly` (helper agent) and `yieldWhenMentioned` (main agent) in access.json so only one answers. See channels/slack/SETUP.md, section Shared channels.
+
+## How to talk in Slack
+
+1. **One ask, one thread.** The acknowledgement, the progress notes and the result for an ask all go in its thread. A new ask gets a new thread.
+2. **Read before you answer.** Call `fetch_history` for the channel (at least the last 10 messages). In a thread, also pass `thread_ts`. Open recent threads that look related. Go further back if the context is still unclear.
+3. **Use the right channel.** If the topic belongs in another channel, say so in the thread ("This fits #project-x, continuing there"). Then post there and continue there.
+4. **Alerts are for big things.** Only send big alerts to `#alerts`. Keep other messages in the channel where the work is.
