@@ -9,7 +9,7 @@
  *
  * State dir (env SLACK_STATE_DIR, required):
  *   .env          SLACK_BOT_TOKEN=xoxb-...  SLACK_APP_TOKEN=xapp-...
- *   access.json   { "allowFrom": ["U<owner>"], "ackReaction": "eyes", "ignoreChannels": ["C..."] }
+ *   access.json   { "allowFrom": ["U<owner>"], "ackReaction": "eyes", "ignoreChannels": ["C..."], "mentionOnly": ["C..."], "yieldWhenMentioned": {"C...": ["U<other bot>"]} }
  *   bot.pid       lock: a second live copy exits instead of stealing events
  *   inbox/        downloaded attachments
  *
@@ -64,12 +64,19 @@ const cleanup = () => { try { if (readFileSync(PID_FILE, 'utf8') === String(proc
 process.on('exit', cleanup)
 for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) process.on(s, () => { cleanup(); process.exit(0) })
 
-type Access = { allowFrom: string[]; ackReaction?: string; ignoreChannels?: string[] }
+type Access = {
+  allowFrom: string[]; ackReaction?: string; ignoreChannels?: string[]
+  // Shared channels (two agents' bots are members of the same channel):
+  mentionOnly?: string[]                          // only answer when this bot is @mentioned there
+  yieldWhenMentioned?: Record<string, string[]>  // stay quiet when one of these users is @mentioned and this bot is not
+}
 function readAccess(): Access {
   try { return { allowFrom: [], ...JSON.parse(readFileSync(ACCESS_FILE, 'utf8')) } } catch { return { allowFrom: [] } }
 }
 
 const web = new WebClient(BOT_TOKEN)
+let SELF_ID = ''
+web.auth.test().then((r: any) => { SELF_ID = r.user_id ?? '' }).catch(() => {})
 const socket = new SocketModeClient({ appToken: APP_TOKEN, logLevel: 'error' as any })
 
 // ---- helpers --------------------------------------------------------------------------
@@ -239,6 +246,11 @@ async function handleEvent(ev: any) {
     return
   }
   if (access.ignoreChannels?.includes(ev.channel)) return
+  const rawText = String(ev.text ?? '')
+  const mentionsSelf = !!SELF_ID && rawText.includes(`<@${SELF_ID}>`)
+  if (access.mentionOnly?.includes(ev.channel) && !mentionsSelf) return
+  const others = access.yieldWhenMentioned?.[ev.channel]
+  if (others && !mentionsSelf && others.some(u => rawText.includes(`<@${u}>`))) return
   const key = `${ev.channel}:${ev.ts}`
   if (seen.has(key)) return
   seen.add(key)

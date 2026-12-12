@@ -131,3 +131,7 @@ Repeat `channels/slack/SETUP.md` for the new agent with its own app, its own `.e
 ## 7. Migration from Telegram
 
 Telegram keeps working in the same launcher while you test Slack. Add the Slack flags next to the Telegram ones. When Slack is good, remove the Telegram server from the launcher and keep `fallback` in `notify.config.json` if you want a safety net. Voice replies: generate the file with `voice/tts_say.py` (without `--send`) and attach it with `notify.py --file`.
+
+## Shared channels
+
+Two bots in one channel both receive every message. Set `mentionOnly` (helper agent) and `yieldWhenMentioned` (main agent) in access.json so only one answers. See channels/slack/SETUP.md, section Shared channels.
