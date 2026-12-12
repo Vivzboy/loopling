@@ -120,7 +120,7 @@ Repeat `channels/slack/SETUP.md` for the new agent with its own app, its own `.e
 2. **"NOT from your user" is added by Claude Code**, not Slack. It marks channel messages that arrive during a turn. If the allowlist is right, the message is from the owner. Do not ask them to resend. Act on safe requests. Ask for a one-word "go" before risky ones.
 3. **"Paste a manifest" has a disabled Next button** until the workspace is linked. Use Create New App, Pick features (From scratch), then paste the manifest on the App Manifest page and Save.
 4. **A channel cannot be named like a bot user** (`name_taken`). Use a suffix such as `-chat`.
-5. **Creating a workspace** needs a reCAPTCHA click (a real mouse click passes) and an email code.
+5. reCAPTCHA is the human's step: do not tick it. Ask them to, then read the email code and carry on.
 6. **Tokens:** copy with the Copy button and a real mouse click, write the env file with `pbpaste`, never print, clear the clipboard after.
 7. **Free plan:** 10 apps, 1 year of history.
 8. **Do not set `SLACK_STATE_DIR` in a scheduled wrapper.** Then the server would start and could take events from the live session.
