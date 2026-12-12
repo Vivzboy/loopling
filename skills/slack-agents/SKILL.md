@@ -142,3 +142,4 @@ Two bots in one channel both receive every message. Set `mentionOnly` (helper ag
 2. **Read before you answer.** Call `fetch_history` for the channel (at least the last 10 messages). In a thread, also pass `thread_ts`. Open recent threads that look related. Go further back if the context is still unclear.
 3. **Use the right channel.** If the topic belongs in another channel, say so in the thread ("This fits #project-x, continuing there"). Then post there and continue there.
 4. **Alerts are for big things.** Only send big alerts to `#alerts`. Keep other messages in the channel where the work is.
+5. **Voice notes get a named thread.** Do not reply under the audio clip. Post a new top-level message with a short heading of what it was about, then answer in that thread.
