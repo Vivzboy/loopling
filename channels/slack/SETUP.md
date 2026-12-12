@@ -24,7 +24,7 @@ each see about half of your messages.
 
 1. Open <https://api.slack.com/apps>. Click **Create New App**, then **Pick features** (From scratch). Pick your workspace.
    - Do **not** start with "Paste a manifest". Its Next button stays disabled until the workspace is linked.
-   - No workspace yet? Create one at <https://slack.com/get-started>. It needs a reCAPTCHA click and an email code.
+   - No workspace yet? Create one at <https://slack.com/get-started>. reCAPTCHA is the human's step: do not tick it. Ask them to, then read the email code and carry on.
 2. Open the app, go to **App Manifest**. Paste `manifest.json.template` (substitute `{{AGENT_DISPLAY}}`). Click **Save**.
 3. **Install App** page: Install to Workspace, then Allow.
 4. **OAuth and Permissions**: copy the **Bot User OAuth Token** (`xoxb-...`).
