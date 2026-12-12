@@ -1,0 +1,4 @@
+{
+  "allowFrom": ["{{OWNER_SLACK_USER_ID}}"],
+  "ackReaction": "eyes"
+}

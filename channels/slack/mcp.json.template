@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "slack-{{AGENT_NAME}}": {
+      "command": "/Users/{{USER}}/.bun/bin/bun",
+      "args": ["/Users/{{USER}}/claude-apps/{{AGENT_NAME}}/channels/slack/server.ts"],
+      "env": {
+        "SLACK_STATE_DIR": "/Users/{{USER}}/.{{AGENT_NAME}}/channels/slack"
+      }
+    }
+  }
+}

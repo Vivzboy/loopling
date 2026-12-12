@@ -1,5 +1,7 @@
 # Telegram channel setup
 
+> Prefer Slack, or want both? See `channels/slack/SETUP.md`. The two can run side by side.
+
 This gives your loopling its own Telegram bot + an **isolated** inbox, so multiple
 looplings on the same Mac never collide (each one points at its own `TELEGRAM_STATE_DIR`).
 

@@ -1,6 +1,6 @@
 # 🔁 loopling
 
-**An agent-loop starter kit. Point your Claude Code agent at this repo, tell it *"become bot X"*, and it self-assembles into an always-on, Telegram-driven autonomous agent — with a brain, a memory, voice, research + browser skills, and a schedule.**
+**An agent-loop starter kit. Point your Claude Code agent at this repo, tell it *"become bot X"*, and it self-assembles into an always-on, Telegram- or Slack-driven autonomous agent — with a brain, a memory, voice, research + browser skills, and a schedule.**
 
 Not a framework you have to learn. A repo your agent *reads* and *transforms itself into*.
 
@@ -16,7 +16,7 @@ It's a kit for **loop engineering** — the emerging practice of *designing the 
 
 A bot that:
 - **Lives in your terminal** — you start it with one command (e.g. `myagent`) and leave it running, always on.
-- **Talks to you on Telegram** — text + voice notes in, text + voice notes + screenshots out.
+- **Talks to you on Telegram or Slack** — your choice (or both while you decide). Telegram: text + voice notes in, text + voice notes + screenshots out. Slack: one channel per topic, threads, file upload, an ack reaction on every message.
 - **Has a brain** — a local, compounding knowledge wiki (keyword + semantic search, no API keys) so it never re-learns the same thing twice.
 - **Has a memory** — three layers that work together: quick-access facts about you (`memory/`), world knowledge (`brain/wiki/`), and a working diary (`brain/wiki/sessions/`) that logs what was discussed, built, and decided in notable sessions — so it picks up old threads without you re-explaining anything.
 - **Researches + searches** — multi-source deep research (`last30days`), plus web + **image** search (DuckDuckGo free/local; Serper/Tavily/Brave/Exa APIs) and page scraping.
@@ -40,8 +40,8 @@ You supply: **the purpose.** loopling supplies: **everything else.**
 loopling is currently **Claude Code + macOS specific.** It assumes:
 - **macOS** (uses `launchd` for scheduling, `caffeinate` to stay awake, Homebrew paths).
 - **[Claude Code](https://claude.com/claude-code)** installed (`claude` on your PATH).
-- **Homebrew**, **Python 3.10+**, **Node/bun** (for the Telegram plugin), **ffmpeg**.
-- A **Telegram account** (you'll make a bot with @BotFather — takes 2 minutes).
+- **Homebrew**, **Python 3.10+**, **Node/bun** (for the Telegram plugin or the Slack channel server), **ffmpeg**.
+- A **Telegram account** (you'll make a bot with @BotFather — takes 2 minutes) **or** a **Slack workspace** (you'll make a Slack app from a manifest — about 5 minutes, see `channels/slack/SETUP.md`).
 
 Cross-platform support (Linux/systemd, etc.) is a future direction. Today: Mac.
 
@@ -61,13 +61,13 @@ Cross-platform support (Linux/systemd, etc.) is a future direction. Today: Mac.
    For example:
    > *"Read SETUP.md and turn this into a personal fitness-coaching bot called Coach."*
 
-3. **Claude Code does the rest** — it interviews you briefly (purpose, name, your context, schedule), then fills in the soul, wires the brain, sets up your Telegram bot, writes your launcher + schedule, and tells you the one command to start it.
+3. **Claude Code does the rest** — it interviews you briefly (purpose, name, your context, channel, schedule), then fills in the soul, wires the brain, sets up your Telegram bot or Slack app, writes your launcher + schedule, and tells you the one command to start it.
 
 4. **Activate it and leave it on:**
    ```bash
    myagent          # starts your always-on agent in the terminal
    ```
-   Message it on Telegram. It's alive.
+   Message it on Telegram or Slack. It's alive.
 
    > **Heads up:** the launcher uses `--dangerously-skip-permissions` so the bot can operate without pausing to ask permission for every file/tool action. This is intentional for an always-on autonomous agent — it means the bot runs with the same permissions as your terminal. Review `launcher/launcher.sh.template` if you want to change this behaviour.
    >
@@ -100,6 +100,12 @@ loopling/
 ├── channels/telegram/
 │   ├── SETUP.md             ← BotFather → .env → MCP server wiring
 │   └── .env.template
+├── channels/slack/          ← the Slack alternative (or add-on)
+│   ├── SETUP.md             ← Slack app from manifest → tokens → access list → launcher
+│   ├── server.ts            ← channel MCP server (Socket Mode, allowlist, ack reaction)
+│   ├── notify.py            ← one-way notifier for scheduled jobs (config-driven)
+│   ├── test_notify.py       ← offline tests for notify.py
+│   └── *.template           ← manifest, .env, access, channels, notify config, mcp config
 ├── launcher/
 │   └── launcher.sh.template ← the `myagent` shell function for ~/.zshrc
 ├── scheduling/
@@ -118,6 +124,7 @@ loopling/
     ├── boil-the-lake/
     ├── coding-standards/
     ├── skill-creator/
+    ├── slack-agents/
     └── telegram-multibot/
 ```
 
@@ -126,7 +133,7 @@ loopling/
 ## The architecture (how a loopling thinks)
 
 ```
-        ┌─────────────── Telegram (you) ───────────────┐
+        ┌────────── Telegram or Slack (you) ───────────┐
         │  text / voice in        text / voice / 📸 out  │
         └───────────────▲───────────────────┬───────────┘
                         │                   │
@@ -159,7 +166,7 @@ A self-running agent loop is commonly framed as **five building blocks plus a me
 |---------------------|-------------|
 | **Automations** — the heartbeat: runs on a schedule, finds + triages work itself | `scheduling/` — launchd jobs + `cron-wrapper.sh` (watchdog, isolated per-run sessions) |
 | **Skills** — project knowledge written down so the agent doesn't re-guess it every run | `skills/` (bundled) + `skill-creator` to author more |
-| **Plugins & connectors (MCP)** — plug the agent into the tools you already use | telegram + last30days + compound-engineering plugins; MCP servers |
+| **Plugins & connectors (MCP)** — plug the agent into the tools you already use | telegram plugin or the Slack channel server (`channels/slack/`) + last30days + compound-engineering plugins; MCP servers |
 | **Memory** — state that lives *outside* the conversation ("the agent forgets, the repo doesn't") | Three layers: `memory/` (quick facts about you), `brain/wiki/` (world knowledge), `brain/wiki/sessions/` (working diary — what was built + decided + why) |
 
 > Two other blocks often listed — **worktrees** and a **sub-agent verifier** — are for *parallel code-dev* loops (many agents editing one codebase at once). loopling targets a single-purpose autonomous bot, so it leaves those out on purpose — adding them would be scope it doesn't need (you can still reach for `--worktree` and the compound-engineering reviewers if a bot ever wants them).

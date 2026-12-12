@@ -3,7 +3,7 @@
 # then `source ~/.zshrc`. After that, just run:  {{AGENT_NAME}}
 #
 # It cd's into the project, keeps the Mac awake (caffeinate) so the agent keeps
-# running, and launches Claude Code attached to this bot's Telegram channel.
+# running, and launches Claude Code attached to this bot's Telegram and/or Slack channel.
 # Leave the terminal open (or run inside tmux/screen) to keep the bot always-on.
 
 {{AGENT_NAME}}() {
@@ -20,12 +20,22 @@
     "$HOME/.local/bin/claude" \
         --dangerously-load-development-channels server:telegram-{{AGENT_NAME}} \
         --dangerously-skip-permissions "$@"
+    # SLACK instead of Telegram (or next to it): use this call instead. The Slack server comes from
+    # --mcp-config, not from ~/.claude/settings.json (see channels/slack/SETUP.md). For both channels,
+    # list both servers after the dev flag: server:telegram-{{AGENT_NAME}} server:slack-{{AGENT_NAME}}
+    #
+    # CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS=1 \
+    # "$HOME/.local/bin/claude" \
+    #     --dangerously-load-development-channels server:slack-{{AGENT_NAME}} \
+    #     --mcp-config ~/claude-apps/{{AGENT_NAME}}/channels/slack/mcp.json \
+    #     --dangerously-skip-permissions "$@"
     kill "$_caff_pid" 2>/dev/null
 }
 
 # Notes:
 #  • `server:telegram-{{AGENT_NAME}}` must match the MCP server key you registered
-#    in ~/.claude/settings.json (see channels/telegram/SETUP.md).
+#    in ~/.claude/settings.json (see channels/telegram/SETUP.md). `server:slack-{{AGENT_NAME}}`
+#    must match the key in channels/slack/mcp.json (see channels/slack/SETUP.md).
 #  • If you use the official plugin channel instead of a custom server, swap to:
 #       --channels plugin:telegram@claude-plugins-official
 #  • `--dangerously-skip-permissions` streamlines an always-on bot (it won't pause

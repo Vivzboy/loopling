@@ -62,3 +62,8 @@ done
 
 The default `launcher.sh.template` doesn't include any pkill (it's not needed for normal use)
 — don't add one without this scoping.
+
+
+## Slack
+
+The same rules hold for looplings that use the Slack channel (`channels/slack/`): start a sibling by opening a real Terminal window and running its launcher, never a headless `claude`. Each Slack server is `bun <project>/channels/slack/server.ts` with its own `SLACK_STATE_DIR`, so a blanket `pkill -f "bun.*server.ts"` would hit every loopling. If you must clean up, scope it by parent process as above (match `server:slack-{{AGENT_NAME}}`). The server also holds a `bot.pid` lock per state dir, so a duplicate start exits instead of stealing events.

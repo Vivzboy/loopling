@@ -1,0 +1,14 @@
+{
+  "state_dir": "~/.{{AGENT_NAME}}/channels/slack",
+  "default_channel": "{{AGENT_NAME}}-chat",
+  "routes": [
+    ["watchdog|disk|launchd", "alerts"],
+    ["morning|briefing", "{{AGENT_NAME}}-briefing"],
+    ["research|radar", "{{AGENT_NAME}}-research"],
+    ["weekly review", "{{AGENT_NAME}}-weekly"]
+  ],
+  "fallback": {
+    "telegram_env": "~/.{{AGENT_NAME}}/channels/telegram/.env",
+    "chat_id": "{{OWNER_CHAT_ID}}"
+  }
+}
