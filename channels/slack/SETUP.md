@@ -116,3 +116,12 @@ development channel, so the flag is required) and `--mcp-config`.
 - Free plan: 10 apps, 1 year of message history.
 - The Slack mobile app signs in with email code if you have no password.
 - Full reference, with the `notify.py` examples and testing checklist: `skills/slack-agents/SKILL.md`.
+
+## Shared channels (two agents in one channel)
+
+If two agent bots are members of the same channel, both sessions hear every message. Avoid double answers with two optional keys in each agent's `access.json`:
+
+- `mentionOnly`: list of channel ids where this agent answers only when it is @mentioned.
+- `yieldWhenMentioned`: map of channel id to a list of other bot user ids. This agent stays quiet when one of them is @mentioned and it is not.
+
+Example: the main agent uses `yieldWhenMentioned` and the helper agent uses `mentionOnly` for the same channel. Unmentioned messages then go to the main agent only.
