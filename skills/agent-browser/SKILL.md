@@ -14,9 +14,9 @@ Native Rust browser CLI for AI agents. Use this for **web research, price scrapi
 |------|------|-----|
 | Price research / web scraping | **agent-browser** | 0.2s/cmd, stable refs, batch mode |
 | General web browsing / QA | **agent-browser** | Faster, semantic locators |
-| Authenticated actions on a logged-in site | **browser-use** | Reads your real Chrome login; React native setter + shadow-DOM upload patterns |
+| Anything signed in | **browse** (see `../browse/`) | Uses the real logins in the owner's running Chrome |
 
-agent-browser is primary for research. browser-use is **required** for any authenticated action — agent-browser can't read your real Chrome login (a permanent constraint, see Gotchas below).
+agent-browser is for research. It cannot use your real Chrome logins (a permanent constraint, see Gotchas below). For signed-in work use `browse`.
 
 ---
 
@@ -25,7 +25,7 @@ agent-browser is primary for research. browser-use is **required** for any authe
 ```bash
 AB=agent-browser
 
-# Open with Chrome profile (reads real cookies — no login needed)
+# Open with a copy of a Chrome profile (do not expect its logins to work)
 $AB --profile "Default" open "https://example.com"
 
 # Get accessibility tree with refs (fast, stable)
@@ -272,9 +272,9 @@ Project-level overrides: `./agent-browser.json` in the working directory.
 - **snapshot -i is the right default** — full snapshot is very verbose. Always pass `-i` for interactive elements only. Add `-c` for compact.
 - **batch mode for research** — don't call agent-browser one command at a time. Group the whole research flow into a single `batch` call.
 - **React controlled inputs need eval** — some sites' search/input fields are React-controlled. `fill` and `type` don't trigger React's onChange. Use `eval` with React native setter: `Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input, val)` + `dispatchEvent(new Event('input', {bubbles:true}))`.
-- **`--profile` copies profile to temp dir (read-only snapshot)** — changes aren't written back to Chrome. Cookies loaded from disk at open time. Same limitation as browser-use.
+- **`--profile` copies profile to temp dir (read-only snapshot)**: changes aren't written back to Chrome, and logins usually do not carry over. Same limitation as browser-use.
 - **Two profiles simultaneously** — use distinct `--session "<a>"` / `--session "<b>"` names with their respective `--profile` flags to run both without conflict.
-- **⛔ Cannot access authenticated sessions from real Google Chrome (PERMANENT)** — agent-browser runs "Chrome for Testing" (its own downloaded binary at `~/.agent-browser/browsers/chrome-*/`), NOT the real Google Chrome. Cookies for sites you're logged into are stored on disk by real Chrome, encrypted via macOS Keychain using real Chrome's app-specific key. Chrome for Testing has a different app key and cannot decrypt them. The cookies exist on disk but are unreadable. Result: agent-browser always sees a logged-out state for any site you're signed into, regardless of `--profile` flag. This is a design constraint — NOT fixable by configuration. Always use browser-use for authenticated actions. (Confirmed 2026-04-08)
+- **⛔ Cannot access authenticated sessions from real Google Chrome (PERMANENT)**: agent-browser runs "Chrome for Testing" (its own downloaded binary at `~/.agent-browser/browsers/chrome-*/`), NOT the real Google Chrome. Cookies for sites you're logged into are stored on disk by real Chrome, encrypted via macOS Keychain using real Chrome's app-specific key. Chrome for Testing has a different app key and cannot decrypt them. The cookies exist on disk but are unreadable. Result: agent-browser always sees a logged-out state for any site you're signed into, regardless of `--profile` flag. This is a design constraint, NOT fixable by configuration. Use `browse` for signed-in actions. (Confirmed 2026-04-08)
 - **Shadow DOM / file upload** — `upload` command works on visible `<input type=file>` elements. Shadow DOM inputs may need `eval` to trigger the file chooser.
 - **Annotated screenshot breaks on non-Chrome engines** — `--annotate` only works with Chrome/Lightpanda backends. Safari/WebDriver doesn't support it.
 - **`wait --load networkidle` before snapshot** — always wait for the page to settle before snapshotting. Especially on SPAs that load content after initial render.

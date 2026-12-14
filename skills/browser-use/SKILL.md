@@ -1,28 +1,25 @@
 ---
 name: browser-use
 description: >
-  Drive a REAL Chrome profile from disk for AUTHENTICATED browser actions — logging
-  into and acting on sites where you're already signed in (dashboards, portals, web apps,
-  internal tools). Use this (not agent-browser) whenever the task needs to be logged in as
-  the user. Triggers: "log in and do X for me", "act on my authenticated dashboard",
-  "click through this site I'm signed into".
+  Command line browser automation in its own Chrome window, with named parallel sessions
+  and a manual-login handoff. Use when `browse` is not paired with the Chrome profile you
+  need, or the job wants a separate, isolated browser. For the owner's signed-in Chrome,
+  use `browse` first.
 ---
 
-# browser-use — authenticated, real-Chrome browser automation
+# browser-use: isolated browser sessions from the command line
 
 **Docs:** <https://docs.browser-use.com/open-source/browser-use-cli> · **Repo:** <https://github.com/browser-use/browser-use>
 
-**What it is:** a Python CLI that drives your **real, on-disk Chrome profile** — so it
-inherits your existing logged-in sessions (no cookie export, no expiry). This is the
-companion to `agent-browser`:
+**Read this first.** `--profile` opens a temporary **copy** of a Chrome profile, not the
+profile itself. As of late 2026 that copy often opens logged out, and anything you log in to
+inside it is gone when the session closes. Do not promise the owner their existing logins.
 
 | Task | Tool |
 |------|------|
-| Web research, reading pages, scraping (logged-out) | **agent-browser** (fast headless) |
-| Anything that must be **logged in** (act on a dashboard / portal / web app) | **browser-use** (this) |
-
-`agent-browser` runs its own "Chrome for Testing" binary and **cannot** read real Chrome's
-authenticated cookies — so for any signed-in action, use browser-use.
+| Web research, reading pages, scraping (logged out) | **agent-browser** (fast headless) |
+| Anything in the owner's signed-in Chrome | **browse** (`../browse/`) |
+| `browse` not paired, or you want an isolated window | **browser-use** (this), with a manual login if needed |
 
 ## Install (once)
 
@@ -41,7 +38,7 @@ $BU --session mybot --profile "Default" screenshot /tmp/x.png
 $BU --session mybot --profile "Default" close             # ALWAYS close when done
 ```
 
-- `--profile "<name>"` picks which Chrome profile to use (its logged-in sessions). Run
+- `--profile "<name>"` picks which Chrome profile to copy. Run
   Chrome → `chrome://version` (Profile Path) to find profile names; "Default" = Person 1.
 - `--session "<name>"` isolates concurrent runs (see next section — this is the big one).
 
@@ -79,10 +76,10 @@ Naming convention that keeps an always-on bot + its scheduled jobs from tramplin
 After `open`, check the title:
 ```bash
 $BU --session mybot --profile "Default" get title
-# title contains "Log in" / "Sign in"  → the session expired
+# title contains "Log in" / "Sign in"  → not logged in (common with a copied profile)
 ```
-If logged out, use `$BU handoff` to let the user log in manually in visible Chrome, then
-close and retry. Never try to brute-force credentials.
+If logged out, switch to `browse`. Without it, use `$BU handoff` so the user logs in
+manually in the visible window, then carry on in the same session. Never try to brute-force credentials.
 
 ## ⚠️ Bot-detection hygiene (hard rule for detection-sensitive sites)
 
@@ -124,4 +121,4 @@ Some sites fingerprint automation. When acting on one that does:
   That is not evidence the page failed. `state` + `click <index>` reaches into frames and
   shadow DOM; `eval` does not. This is the concrete reason for the click-by-index rule above.
 - **Some flows** (large uploads, certain media widgets) are blocked headless — may need a manual/visible step.
-- Profile is read from disk at open time; close + reopen to pick up a fresh login.
+- The profile is copied at open time. Closing the session throws the copy away, logins included.

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Reusable Notion upsert client. Copied from the Zuttle outreach sync.
+"""Reusable Notion upsert client, taken from a real outreach-list sync.
 
 Idempotent: matches on operator name, updates the row if it already exists,
 creates it if it does not. Safe to re-run after every scrape.
 
-    export ZUTTLE_NOTION_TOKEN=ntn_...        # or put it in ~/.claude/secrets.local
+    export NOTION_TOKEN=ntn_...        # or put it in ~/.claude/secrets.local
     python3 bin/notion_push.py --dry-run      # show what would change
     python3 bin/notion_push.py                # push everything
     python3 bin/notion_push.py --stage new    # only untouched leads

@@ -11,7 +11,10 @@ The soul tells the bot how + when to use each.
 | `agent-browser/` | Fast headless web (~0.2s/cmd) for research / reading / scraping (logged-out). |
 | `browse/` | **Preferred for logged-in Chrome work.** The OpenCode Browse extension plus a command line tool: agent tabs open in the background in the owner's real Chrome, with no remote debugging, no Allow popup and no focus theft. Includes set up, security notes and the macOS gotchas. |
 | `cua-driver/` | Background control of native Mac apps (Xcode, Messages, Notes, System Settings) without moving the cursor or stealing focus. Set up with the owner's permissions, then `run_script` flows. Not for websites (use `browse/`). |
-| `browser-use/` | Drives your **real Chrome profile** for **authenticated** actions (act on dashboards / portals / web apps you're signed into) + bot-detection hygiene rules. |
+| `browser-use/` | Isolated, parallel browser sessions from the command line, with a manual-login handoff and bot-detection hygiene rules. The fallback where `browse/` is not paired. It copies a Chrome profile, so do not expect existing logins. |
+| `scheduled-agent/` | How to set up recurring work properly: an agent session instead of a bare script, the trap that lets a scheduled run take over your live bot, watchdog, write-back and report. |
+| `disk-guard/` | A launchd job that stops the Mac filling up: deletes only regenerable caches, keeps a small emergency ballast file, and messages you when space is low. |
+| `social-posting/` | The traps of posting to social accounts with a browser: right account, one fresh tab per post, never retry an unconfirmed post, owner approves each one. |
 | `web-search/` | The generic research/search layer — web + **image search**: WebSearch/WebFetch, httpx→DuckDuckGo (free, local), agent-browser scraping, and the search APIs (Serper/Tavily/Brave/Exa) for clean/programmatic/server use. |
 | `boil-the-lake/` | Engineering decision principle (Garry Tan): completeness is cheap, **search before building**, don't hand-roll what a library does. |
 | `coding-standards/` | Code organisation rules (file-size limits, structure-by-domain, naming). |
@@ -60,7 +63,7 @@ These don't get auto-wired during setup. Run the relevant skill manually after y
 loopling ships the *generic* spine — browse, research, voice, and the engineering rules.
 Whatever your bot's purpose needs beyond that (a domain API, a specific workflow, a data
 integration, a publishing pipeline, …) have your agent **build those skills itself** using
-`skill-creator`, reusing `browser-use` for anything authenticated. The kit deliberately
+`skill-creator`, reusing `browse` for anything signed in. The kit deliberately
 stays lean and purpose-agnostic — your bot grows exactly the skills its job demands, no more.
 
 ## Adding your own

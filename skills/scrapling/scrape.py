@@ -2,7 +2,7 @@
 """Fetch a URL past Cloudflare Turnstile with Scrapling, print clean content.
 
 Run with the scrapling venv:
-  ~/claude-apps/bizzy/data/experiments/scrapling-trial/.venv/bin/python scrape.py <url> [options]
+  ~/.scrapling-env/bin/python scrape.py <url> [options]
 
 Options:
   --plain             fast HTTP fetch, no browser (for unguarded sites)

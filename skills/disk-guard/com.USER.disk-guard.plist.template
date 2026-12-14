@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Substitute {{USER}} and {{AGENT_NAME}}. Every 30 minutes, and at once when
+     ~/.disk-guard-now appears. To send warnings on Telegram, add LOOPLING_BOT_TOKEN and
+     LOOPLING_OWNER_CHAT_ID under an EnvironmentVariables dict in your installed copy. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.{{USER}}.disk-guard</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/{{USER}}/claude-apps/{{AGENT_NAME}}/skills/disk-guard/disk-guard.sh</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>1800</integer>
+    <key>WatchPaths</key>
+    <array>
+        <string>/Users/{{USER}}/.disk-guard-now</string>
+    </array>
+</dict>
+</plist>
