@@ -53,8 +53,12 @@ PROMPT="${PROMPT//__CRON_SESSION__/$UNIQUE_SESSION}"
 # Hygiene: sweep leaked browser-use temp profiles + kill stale cron claudes that hung past 1h
 # (a hung wait-loop keeps the job "running" and blocks the next scheduled run).
 find /private/var/folders -maxdepth 4 -type d -name "browser-use-user-data-dir-*" -mmin +30 -exec rm -rf {} + 2>/dev/null
+# macOS ps has no "etimes" field, so turn etime ([[dd-]hh:]mm:ss) into seconds ourselves.
+age_secs() {
+    ps -o etime= -p "$1" 2>/dev/null | tr -d ' ' | awk -F'[-:]' 'NF { if (NF==4) s=$1*86400+$2*3600+$3*60+$4; else for (i=1;i<=NF;i++) s=s*60+$i; print s }'
+}
 for stale in $(pgrep -f "strict-mcp-config -p" 2>/dev/null); do
-    secs=$(ps -o etimes= -p "$stale" 2>/dev/null | tr -d ' ')
+    secs=$(age_secs "$stale")
     [ -n "$secs" ] && [ "$secs" -gt 3600 ] && { pkill -9 -P "$stale" 2>/dev/null; kill -9 "$stale" 2>/dev/null; }
 done
 

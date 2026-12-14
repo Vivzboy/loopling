@@ -23,6 +23,7 @@ A bot that:
 - **Browses** — fast headless web (`agent-browser`) + authenticated real-Chrome sessions (`browse`, with `browser-use` as the fallback).
 - **Makes media** *(optional, key-gated)* — stock photos/videos (Pexels) + AI image/video generation (PiAPI), if your purpose needs it.
 - **Speaks + listens** — on-device TTS (Supertonic) for voice replies, Whisper for transcribing your voice notes.
+- **Posts carefully and looks after the Mac**: skills for social posting with owner approval, and a disk guard that clears regenerable caches.
 - **Runs on a schedule** — launchd jobs fire it at set times (morning briefing, research passes, etc.) even when you're not there.
 - **Keeps a to-do list, and improves itself** — codifies repeated work into skills, files every learning into the wiki.
 
@@ -125,7 +126,10 @@ loopling/
     ├── coding-standards/
     ├── skill-creator/
     ├── slack-agents/
-    └── telegram-multibot/
+    ├── telegram-multibot/
+    ├── scheduled-agent/
+    ├── disk-guard/
+    └── social-posting/
 ```
 
 ---

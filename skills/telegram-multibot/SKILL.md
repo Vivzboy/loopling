@@ -1,9 +1,9 @@
 # Start any of your bots from your phone — no PC, no Terminal
 
-**What:** If you run more than one loopling on the same Mac (e.g. bizzy + a slimjan-style
+**What:** If you run more than one loopling on the same Mac (e.g. a work bot + a content
 bot), you don't need to walk over to your laptop and type its launcher into Terminal to
 turn it on. Just ask whichever bot you're already chatting with on Telegram — "spin up
-slimjan" — and it starts the sibling bot's session for you, from wherever you are. This is
+coach", and it starts the sibling bot's session for you, from wherever you are. This is
 the mechanism that makes that safe: it starts the sibling exactly as if you'd typed the
 launcher yourself, so it doesn't kill the bot you're currently talking to, and it still
 picks up mobile Remote Control the normal way.
@@ -43,9 +43,9 @@ matters:
 Because every loopling's telegram bun server looks identical in `ps`, a launcher that does
 something like `pkill -f "bun.*telegram"` at startup (to clean up its own stale process from
 a crashed prior run) will kill **every other loopling's live session** too — including one
-mid-conversation. This bit a real deployment (bizzy's `claudet` launcher, 2026-07-24): the
-pkill was meant to clear claudet's own zombie process, but it nuked bizzy's active telegram
-server the moment claudet started elsewhere.
+mid-conversation. This bit a real deployment (one bot's launcher, July 2026): the
+pkill was meant to clear its own zombie process, but it nuked another bot's active telegram
+server the moment the first one started.
 
 If a launcher needs stale-process cleanup, scope it by **parent process**, not cmdline:
 
